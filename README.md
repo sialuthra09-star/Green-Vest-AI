@@ -18,6 +18,134 @@ AI-Powered Solar Energy Investment & Risk Analyzer
 
 
 
+
+
+---
+
+## 📊 The App in Brief
+
+You enter seven details about a solar project: capacity, capital cost, tariff, project life, CUF, O&M cost and required return. Then click **GIVE ME THE ANALYSIS**. The app will:
+
+1. Estimate the electricity the project generates each year
+2. Work out revenue, costs, NPV, IRR and payback period
+3. Test the project under downside and stress scenarios
+4. Run 1,000 Monte Carlo simulations to see how often NPV turns negative
+5. Give a result: **INVEST**, **INVEST WITH CAUTION** or **NOT RECOMMENDED**, with reasons
+
+The project charts below use the app's default example: 10 MW, ₹45 crore, ₹3.50/kWh, 21% CUF, 25 years and a 10% required return. For this project, the NPV is ₹1.51 crore, the IRR is 10.47% and the result is **INVEST WITH CAUTION**.
+
+### Solar Generation
+
+Output falls slowly as the panels degrade by 0.5% a year.
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#257de0, #f47230"}}}}%%
+xychart-beta
+    title "Annual net generation (MWh)"
+    x-axis "Project year" [1, 5, 10, 15, 20, 25]
+    y-axis "MWh" 0 --> 20000
+    bar [18271, 17908, 17465, 17032, 16611, 16200]
+```
+
+### Cash Flow
+
+The project recovers its ₹45 crore cost in year 9.
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#257de0, #f47230"}}}}%%
+xychart-beta
+    title "Cumulative cash flow (₹ crore)"
+    x-axis "Project year" 0 --> 25
+    y-axis "₹ crore" -50 --> 80
+    line [-45.0, -39.3, -33.7, -28.1, -22.6, -17.2, -11.9, -6.6, -1.5, 3.6, 8.6, 13.5, 18.4, 23.1, 27.7, 32.2, 36.7, 41.0, 45.2, 49.3, 53.2, 57.1, 60.8, 64.3, 67.8, 71.0]
+    line [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+```
+
+### Scenario Analysis
+
+The base case earns more than the 10% required return (the line). The downside and stress cases fall below it, so their NPV is negative.
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#257de0, #f47230"}}}}%%
+xychart-beta
+    title "IRR by scenario vs 10% required return"
+    x-axis ["Base Case", "Downside", "Stress"]
+    y-axis "IRR (%)" 0 --> 12
+    bar [10.5, 7.5, 4.4]
+    line [10, 10, 10]
+```
+
+| Scenario | NPV | IRR | Payback |
+|---|---|---|---|
+| Base Case | ₹1.51 crore | 10.5% | 9 years |
+| Downside | −₹7.59 crore | 7.5% | 11 years |
+| Stress | −₹16.12 crore | 4.4% | 14 years |
+
+### Monte Carlo Simulation
+
+NPV is negative in 44.3% of the 1,000 simulations, which is why the app advises caution.
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#257de0, #f47230"}}}}%%
+xychart-beta
+    title "Monte Carlo results by NPV range"
+    x-axis "NPV (₹ crore)" ["Below -15", "-15 to -10", "-10 to -5", "-5 to 0", "0 to 5", "5 to 10", "10 to 15", "Above 15"]
+    y-axis "Simulations" 0 --> 250
+    bar [23, 50, 142, 228, 234, 179, 92, 52]
+```
+
+### Sensitivity Analysis
+
+Tariff and CUF affect NPV the most; O&M cost affects it the least. Each bar shows the average NPV change when that input moves 10% up or down.
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#257de0, #f47230"}}}}%%
+xychart-beta
+    title "NPV change from a 10% change in each input"
+    x-axis ["Tariff", "CUF", "Capital cost", "O&M cost"]
+    y-axis "₹ crore" 0 --> 6
+    bar [5.59, 5.59, 4.46, 0.98]
+```
+
+### IEX Price Regimes
+
+Electricity prices were at the ₹10,000/MWh cap in 31.5% of the saved IEX observations.
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#257de0, #f47230"}}}}%%
+xychart-beta
+    title "Share of IEX observations (%)"
+    x-axis ["Low", "Normal", "High", "Capped"]
+    y-axis "%" 0 --> 35
+    bar [22.6, 23.3, 22.6, 31.5]
+```
+
+### Markov Regime Analysis
+
+Prices usually stay in the same regime from one 15-minute period to the next.
+
+| Current regime ↓ / Next regime → | Low | Normal | High | Capped |
+|---|---|---|---|---|
+| **Low** | 🟦 **95.4%** | 4.6% | 0.0% | 0.0% |
+| **Normal** | 4.5% | 🟦 **87.7%** | 7.8% | 0.0% |
+| **High** | 0.0% | 8.0% | 🟦 **85.6%** | 6.4% |
+| **Capped** | 0.0% | 0.0% | 4.6% | 🟦 **95.4%** |
+
+### India's Solar Capacity
+
+MNRE data show installed solar capacity growing from 4.0 GW in 2014-15 to 105.7 GW in 2024-25.
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#257de0, #f47230"}}}}%%
+xychart-beta
+    title "Installed solar capacity (GW)"
+    x-axis ["14-15", "15-16", "16-17", "17-18", "18-19", "19-20", "20-21", "21-22", "22-23", "23-24", "24-25"]
+    y-axis "GW" 0 --> 120
+    bar [4.0, 7.1, 12.8, 22.4, 29.1, 35.6, 41.2, 54.0, 66.8, 81.8, 105.7]
+```
+
+---
+
 ## 📌 Project Overview
 
 GreenVest AI is an AI-powered decision-support tool designed to help investors evaluate the financial feasibility and investment risk of solar energy projects.
@@ -915,7 +1043,7 @@ GreenVest is designed to use authoritative sources including:
 - **Central Electricity Regulatory Commission (CERC)** — regulatory and tariff information
 - **National Renewable Energy Laboratory (NREL)** — solar technology and degradation research
 
-             
+
 
 
 
