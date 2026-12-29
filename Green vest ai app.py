@@ -4,6 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import requests
 import re
+from io import StringIO
 from bs4 import BeautifulSoup
 from datetime import datetime
 
@@ -171,7 +172,7 @@ def fetch_live_iex():
 
         html = download_page(IEX_URL)
 
-        tables = pd.read_html(html)
+        tables = pd.read_html(StringIO(html))
 
         if len(tables) == 0:
             raise ValueError("No IEX table found.")
@@ -465,6 +466,8 @@ def fetch_live_mnre():
 
 
 
+
+def fetch_live_nrel():
 
     try:
 
@@ -778,11 +781,12 @@ def calculate_generation(
 
 
 def calculate_irr(cashflows):
+    """
+    IRR in %, found by bisection.
+    Returns None if no IRR exists between -99% and 1000%.
+    """
 
     def npv_function(rate):
-
-        if rate <= -1:
-            return np.inf
 
         return sum(
             cf / ((1 + rate) ** i)
@@ -791,37 +795,25 @@ def calculate_irr(cashflows):
             )
         )
 
-    rate = 0.10
+    low, high = -0.99, 10.0
 
-    for _ in range(100):
+    if npv_function(low) * npv_function(high) > 0:
 
-        value = npv_function(rate)
+        return None
 
-        derivative = sum(
-            -i * cf /
-            ((1 + rate) ** (i + 1))
-            for i, cf in enumerate(
-                cashflows
-            )
-            if i > 0
-        )
+    for _ in range(200):
 
-        if abs(derivative) < 1e-12:
-            break
+        mid = (low + high) / 2
 
-        new_rate = (
-            rate - value / derivative
-        )
+        if npv_function(low) * npv_function(mid) <= 0:
 
-        if abs(
-            new_rate - rate
-        ) < 1e-7:
+            high = mid
 
-            return new_rate * 100
+        else:
 
-        rate = new_rate
+            low = mid
 
-    return None
+    return (low + high) / 2 * 100
 
 
 def calculate_financials(
@@ -2306,8 +2298,10 @@ if analyze:
             "NPV (₹ crore)":
                 "₹{:,.2f}",
             "IRR (%)":
-                "{:.2f}%"
-        }),
+                "{:.2f}%",
+            "Payback (years)":
+                "{:.0f}"
+        }, na_rep="N/A"),
         use_container_width=True,
         hide_index=True
     )
@@ -2795,3 +2789,4 @@ if analyze:
     st.success(
         "🌱 GreenVest AI analysis complete."
     )
+    
