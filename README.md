@@ -16,7 +16,7 @@ AI-Powered Solar Energy Investment & Risk Analyzer
 
 ⸻
 
-# GreenVest AI
+
 
 ## 📌 Project Overview
 
